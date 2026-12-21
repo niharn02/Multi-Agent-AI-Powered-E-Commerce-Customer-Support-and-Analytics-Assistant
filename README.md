@@ -1,191 +1,474 @@
-# EcomAssist
+# Multi-Agent AI-Powered E-Commerce Customer Support and Analytics Assistant
 
-**An AI-powered e-commerce customer support assistant built with Flask, LangChain, LangGraph and Groq.**
+**An AI-powered e-commerce customer support and analytics application built with Python, Flask, LangChain, LangGraph, Groq and PostgreSQL.**
 
-EcomAssist is an intelligent, multi-agent customer support application designed to simplify e-commerce operations by automating customer queries, order assistance, complaint management, returns and business analytics.
+The Multi-Agent AI-Powered E-Commerce Customer Support and Analytics Assistant is an intelligent customer support application that brings common e-commerce operations into a conversational interface. Customers can retrieve order information, check delivery details, request returns, register complaints, find answers to frequently asked questions and explore their spending and purchase patterns.
 
-It uses LangGraph to orchestrate specialised AI agents and LangChain tools to interact with PostgreSQL, allowing customer requests to be processed through a structured workflow.
+The application combines LLM-powered agents, deterministic Python workflows and database-backed tools to process customer requests through a structured LangGraph architecture.
+
+---
 
 ## Project Overview
 
 ### The Problem
 
-E-commerce businesses handle large volumes of repetitive customer support requests, including order tracking, delivery enquiries, return eligibility, complaints and product-related questions.
+E-commerce businesses handle a large volume of repetitive customer support requests, including order tracking, delivery enquiries, return eligibility, complaints and product-related questions.
 
-Managing these requests manually can increase response times, create additional operational workload and make it difficult for businesses to extract useful insights from customer and transaction data.
+Customers often need to navigate multiple pages or contact customer support to complete these tasks. For businesses, handling these requests manually increases operational workload, can delay responses and makes it harder to extract useful insights from customer and transaction data.
+
+### The Objective
+
+Develop an AI-powered customer support application that automates common e-commerce support workflows and provides customers with conversational access to their order and purchase information.
 
 ### The Solution
 
-Developed EcomAssist, an AI-powered multi-agent customer support system that combines conversational AI with database-backed tools.
+Developed the Multi-Agent AI-Powered E-Commerce Customer Support and Analytics Assistant, a conversational AI application that integrates Flask, LangChain, LangGraph, Groq and PostgreSQL.
 
-Instead of relying on a single general-purpose chatbot, the application uses a LangGraph-based supervisor workflow to route customer requests to specialised agents and tools based on the task.
+Rather than relying on a single general-purpose chatbot, the application uses a supervisor-based LangGraph workflow to classify customer requests and route them to specialised workflows.
 
-The system can retrieve order information, check return eligibility, manage complaints, answer frequently asked questions and generate customer spending and product analytics.
+It combines:
+
+- LLM-powered agents for FAQ and complaint-related interactions.
+- Deterministic Python workflows for structured order and return operations.
+- Database-backed LangChain tools for retrieving and processing customer information.
+- Semantic search for retrieving relevant FAQ answers.
+- Analytics tools for analysing customer spending, orders and purchased products.
 
 ### Business Impact
 
-The application demonstrates how businesses can:
+The application demonstrates how AI can help e-commerce businesses:
 
 - Reduce repetitive customer support workload through automated query handling.
-- Improve customer experience with faster access to order and delivery information.
+- Improve customer experience by providing conversational access to order and delivery information.
 - Streamline return and complaint-related support processes.
-- Make customer and transaction data more accessible through conversational analytics.
-- Build a scalable foundation for integrating AI into e-commerce customer support operations.
+- Make customer purchase and spending information easier to access.
+- Support data-driven decisions through customer and order analytics.
+- Establish a foundation for integrating AI into existing e-commerce operations.
+
+---
 
 ## Key Features
 
-- **Customer Authentication:** Customer login and session-based authentication using Flask-Login.
-- **Order Management:** Order detail retrieval and delivery-status lookup.
-- **Return Assistance:** Return eligibility checks and return-related support.
-- **Complaint Management:** Complaint creation and complaint-status lookup.
-- **FAQ Retrieval:** Semantic FAQ search using Sentence Transformers embeddings.
-- **Customer Analytics:** Customer spending, order and product analytics.
-- **Conversational Interface:** Natural-language interaction with specialised AI agents and database-backed tools.
-- **Analytics Visualisation:** Analytics chart specifications returned to the web frontend.
+### 1. Customer Authentication
+
+- Customer login using email and password.
+- Password hash verification.
+- Session management using Flask-Login.
+- Protected chatbot and customer-specific operations.
+- Active account validation.
+
+### 2. Order Management
+
+- Retrieve individual order details.
+- Check order and delivery information.
+- View customer order history.
+- Retrieve products associated with an order.
+- Support order-related follow-up questions.
+
+### 3. Return and Refund Management
+
+- Check return eligibility for individual products.
+- Retrieve orders containing return-eligible products.
+- Select an order and a specific product for return.
+- Collect the customer's reason for returning a product.
+- Recheck eligibility before creating a return.
+- Create return requests and provide confirmation details.
+- Retrieve existing return status information.
+
+### 4. Complaint Management
+
+- Validate an order before accepting a complaint.
+- Check complaint eligibility.
+- Identify existing active complaints to prevent duplicate registrations.
+- Collect complaint descriptions through a conversational workflow.
+- Register complaints.
+- Retrieve complaint status using a complaint ID or order ID.
+
+### 5. FAQ Assistance
+
+- Answer frequently asked questions.
+- Retrieve relevant FAQ information using semantic search.
+- Generate embeddings using Sentence Transformers.
+- Use FAQ data stored in `data/faqs.csv`.
+
+### 6. Customer Analytics
+
+- Analyse customer spending patterns.
+- Retrieve category-wise spending.
+- Analyse spending trends over time.
+- Retrieve top-purchased products.
+- Explore order history and order statistics.
+- Analyse orders over specified date ranges.
+- Generate chart specifications based on analytics results.
+- Return chart data for frontend visualisation.
+
+### 7. Multi-Agent AI Architecture
+
+- Supervisor-based request classification and routing.
+- Six specialised LangGraph workflow nodes.
+- LLM-powered FAQ and Complaint agents.
+- Deterministic Python workflows for order and return operations.
+- Database-backed tools for retrieving and processing customer information.
+- Conversational context for multi-step interactions.
+
+---
+
+## Application Workflow
+
+The application follows a supervisor-based architecture that combines Flask-managed workflows, LangGraph routing, specialised workflow nodes and PostgreSQL database operations.
+
+### Step 1 – Customer Authentication
+
+Customers access the application through the login page.
+
+Flask-Login validates their account against the `customer_accounts` table, verifies the password hash and checks whether the account is active.
+
+After successful authentication, a customer session is established and the chatbot becomes accessible.
+
+### Step 2 – Customer Query Processing
+
+The customer submits a message through the chatbot interface.
+
+Flask processes the request, extracts relevant identifiers such as order IDs and complaint IDs, and maintains conversation state using the session.
+
+### Step 3 – Direct Flask Workflows
+
+Some operations are handled directly by Flask before invoking LangGraph.
+
+**Return requests**
+- Order selection.
+- Product selection.
+- Reason collection.
+- Return eligibility rechecking.
+- Return request creation.
+
+**Complaint registration**
+- Order validation.
+- Complaint eligibility checks.
+- Duplicate complaint checks.
+- Complaint description collection.
+- Complaint registration.
+
+### Step 4 – LangGraph Workflow
+
+Requests that are not completed through the direct Flask workflows are passed to the compiled LangGraph workflow.
+
+The graph starts with the Supervisor Node, which classifies the request and routes it to one of six destination nodes.
+
+### Step 5 – Specialised Workflow Nodes
+
+The compiled LangGraph workflow contains six nodes:
+
+| Node | Responsibility |
+|---|---|
+| Order Node | Retrieves order details and associated return information using database tools. |
+| My Orders Node | Retrieves and summarises the authenticated customer's order history. |
+| FAQ Node | Uses the FAQ agent to retrieve relevant answers through semantic search. |
+| Complaint Node | Uses the Complaint agent to handle complaint-related requests and follow-ups. |
+| Return/Refund Node | Handles return and refund status enquiries and return-related operations. |
+| Analytics Node | Executes analytics tools to retrieve customer spending, order and product information. |
+
+### Step 6 – Database and Tool Execution
+
+The relevant workflow uses its database-backed tools to retrieve or process information from PostgreSQL.
+
+The database contains information relating to:
+
+- Customer accounts.
+- Customers.
+- Orders.
+- Order items.
+- Products.
+- Payments.
+- Shipments.
+- Returns.
+- Complaints.
+
+The FAQ functionality also uses `data/faqs.csv` and Sentence Transformer embeddings for semantic retrieval.
+
+### Step 7 – Response Generation
+
+The graph returns the result to Flask.
+
+Flask formats the response and returns it to the frontend.
+
+For analytics requests, it additionally generates a chart specification and extracts the corresponding chart rows.
+
+### Step 8 – Frontend Visualisation
+
+The chatbot displays the conversational answer.
+
+When suitable analytics chart information is available, the frontend uses Chart.js to render the visualisation.
+
+---
+
+## Understanding the Multi-Agent Architecture
+
+The application combines LLM-powered agents with deterministic workflow nodes. Not every graph node is an independent AI agent.
+
+### Supervisor Node
+
+The Supervisor Node uses a Groq-hosted language model with structured output and routing rules to classify customer requests.
+
+It identifies one of six supported intents:
+
+| Intent | Destination |
+|---|---|
+| `order` | Order Node |
+| `my_orders` | My Orders Node |
+| `faq` | FAQ Node |
+| `return_refund` | Return/Refund Node |
+| `complaint` | Complaint Node |
+| `analytics` | Analytics Node |
+
+The supervisor uses explicit intent information when provided by Flask, deterministic phrase and ordinal rules where applicable, and model-based classification for other requests.
+
+### LLM-Powered Agents
+
+The application defines three agents in `agents/order_agents.py`:
+
+**1. Order Support Agent**
+- Defined with order-related tools.
+- Not currently connected to the compiled LangGraph workflow.
+
+**2. FAQ Agent**
+- Used by the FAQ Node.
+- Retrieves relevant answers through FAQ semantic search.
+
+**3. Complaint Agent**
+- Used by the Complaint Node.
+- Processes complaint-related requests and follow-ups.
+
+### Deterministic Workflow Nodes
+
+The compiled graph also contains Python workflow nodes that execute application logic and database tools directly.
+
+These include:
+
+- Order Node.
+- My Orders Node.
+- Return/Refund Node.
+
+The Analytics Node uses a custom tool-calling workflow to select and execute relevant analytics tools.
+
+**Architecture clarification:** Although an Order Support Agent is defined in the project, the compiled graph currently uses a dedicated `order_node()` function rather than invoking that agent. The active Order Node executes Python logic and calls database tools directly.
+
+Similarly, some return and complaint registration steps are handled directly in Flask before LangGraph is invoked.
+
+---
 
 ## Technology Stack
 
-| Category | Technologies |
+| Component | Technology |
 |---|---|
-| Backend | Python, Flask |
-| AI Orchestration | LangGraph |
+| Programming Language | Python |
+| Backend Framework | Flask |
+| Authentication | Flask-Login |
 | Agent Framework | LangChain |
-| LLM Provider | Groq |
-| Language Model | openai/gpt-oss-20b |
+| Workflow Orchestration | LangGraph |
+| Language Model Provider | Groq |
+| Configured Language Model | `openai/gpt-oss-20b` |
 | Database | PostgreSQL |
 | Database Driver | Psycopg 3 |
+| Environment Configuration | python-dotenv |
 | Data Processing | Pandas, NumPy |
-| Semantic Search | Sentence Transformers |
+| FAQ Semantic Search | Sentence Transformers |
 | Frontend | HTML, CSS, JavaScript |
-| Authentication | Flask-Login |
+| Chart Visualisation | Chart.js |
 
-## Project Architecture
-
-EcomAssist follows a supervisor-based multi-agent architecture.
-
-The supervisor analyses incoming customer requests and routes them to the appropriate specialised workflow. These workflows use LangChain tools to retrieve or process information from the PostgreSQL database.
-
-This separates request classification, task execution and database interaction, making the application easier to maintain and extend.
+---
 
 ## Project Structure
 
 ```text
 EcomAssist/
-├── agents/                 # LangChain agent definitions and prompts
-├── data/                   # FAQ data and dataset validation utility
-├── docs/                   # Database and architecture documentation
-├── graph/                  # LangGraph workflow and routing
-├── scripts/                # Account administration and manual checks
-├── templates/              # Flask HTML templates
-├── tools/                  # Database-backed LangChain tools
-├── app.py                  # Flask application entry point
-├── db.py                   # PostgreSQL connection helper
-├── .env.example            # Environment variable template
-├── requirements.txt        # Python dependencies
+│
+├── agents/
+│   ├── __init__.py
+│   └── order_agents.py
+│
+├── data/
+│   ├── faqs.csv
+│   └── validate_dataset.py
+│
+├── docs/
+│   ├── DATABASE_SETUP.md
+│   ├── design.md
+│   └── ux-contract.md
+│
+├── graph/
+│   ├── __init__.py
+│   └── graph.py
+│
+├── scripts/
+│   ├── __init__.py
+│   ├── create_test_account.py
+│   ├── reset_test_password.py
+│   │
+│   └── manual_checks/
+│       ├── __init__.py
+│       ├── check_analytics.py
+│       └── check_database_tables.py
+│
+├── templates/
+│   ├── design.md
+│   ├── ecom_index.html
+│   ├── login.html
+│   └── ux-contract.md
+│
+├── tools/
+│   ├── __init__.py
+│   ├── analytics_tools.py
+│   └── order_tools.py
+│
+├── app.py
+├── db.py
+├── .env.example
+├── .gitignore
+├── LICENSE
+├── requirements.txt
 └── README.md
 ```
 
+---
+
 ## Requirements
 
-- Python 3.11 or newer.
-- PostgreSQL.
-- Groq API key.
-- EcomAssist database tables and required dataset.
+Before running the application, make sure you have:
 
-Python 3.12 is a sensible starting point, although dependency compatibility should be checked for your environment.
+- Python 3.11 or newer.
+- PostgreSQL installed and running.
+- A Groq API key.
+- The required PostgreSQL database and tables.
+- The dataset files required by the application.
+
+Python 3.12 is a sensible starting point. Other Python versions may require dependency compatibility checks.
+
+---
 
 ## Installation and Setup
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/niharn02/EcomAssist.git
+
 cd EcomAssist
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment.
+
+**Windows PowerShell**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
 **macOS / Linux**
 
 ```bash
-python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-**Windows**
+### 3. Install Dependencies
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
+Upgrade pip and install the required packages:
 
 ```bash
 python -m pip install --upgrade pip
+
 pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
+### 4. Configure Environment Variables
 
-Create your local environment file:
+Create a local `.env` file using the example configuration.
 
-```bash
-cp .env.example .env
-```
-
-On Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Update `.env` with your own credentials:
-
-- Groq API key.
-- PostgreSQL connection details.
-- Flask secret key.
-
-Never commit your actual `.env` file.
-
-### 5. Configure the database
-
-The application expects an `ecomassist_v2` PostgreSQL database.
-
-It uses customer, account, order, order-item, product, payment, shipment and return data.
-
-The repository does not currently include a complete database schema or migration script. Database tables must be created and populated separately.
-
-Refer to [Database and Dataset Setup](docs/DATABASE_SETUP.md).
-
-### 6. Run the application
+**macOS / Linux**
 
 ```bash
-python app.py
+cp .env.example .env
 ```
 
-Open the local address printed by Flask in your browser.
+Open `.env` and provide your own credentials.
 
-Debug mode is disabled by default. Enable it only for local development when necessary.
+| Variable | Purpose |
+|---|---|
+| `GROQ_API_KEY` | API key for the Groq-hosted language model |
+| `DB_HOST` | PostgreSQL host |
+| `DB_PORT` | PostgreSQL port |
+| `DB_NAME` | PostgreSQL database name |
+| `DB_USER` | PostgreSQL username |
+| `DB_PASSWORD` | PostgreSQL password |
+| `FLASK_SECRET_KEY` | Flask session signing key |
+| `COOKIE_SECURE` | Enables secure cookies when deployed over HTTPS |
+| `FLASK_DEBUG` | Controls Flask debug mode during local development |
 
-## Utility Scripts
+Example configuration:
 
-The account-management scripts are intended for controlled development and administrative use.
+```env
+GROQ_API_KEY=your_groq_api_key
 
-```bash
-python -m scripts.create_test_account
-python -m scripts.reset_test_password
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=ecomassist_v2
+DB_USER=postgres
+DB_PASSWORD=your_database_password
+
+FLASK_SECRET_KEY=your_long_random_secret
+COOKIE_SECURE=false
+FLASK_DEBUG=false
 ```
 
-Manual database checks are available under:
+Never upload your actual `.env` file or expose API keys and database credentials.
+
+### 5. Configure PostgreSQL
+
+The application uses a PostgreSQL database named:
 
 ```text
-scripts/manual_checks/
+ecomassist_v2
 ```
 
-Run these as Python modules from the project root.
+The application expects tables for:
 
-## Dataset
+- `customer_accounts`
+- `customers`
+- `orders`
+- `order_items`
+- `products`
+- `payments`
+- `shipments`
+- `returns`
+- `complaints`
+
+The database must be configured and populated before the application can fully operate.
+
+Refer to [Database Setup](docs/DATABASE_SETUP.md) for further information.
+
+**Important:** The repository does not currently contain a complete SQL schema or migration script. You must obtain the original database schema or create a reviewed schema based on the SQL queries used by the application and tools.
+
+### 6. Prepare the Dataset
+
+The FAQ functionality reads:
+
+```text
+data/faqs.csv
+```
+
+The larger e-commerce dataset CSV exports are intentionally excluded from the repository.
 
 The project uses the following Kaggle dataset:
 
@@ -193,52 +476,119 @@ The project uses the following Kaggle dataset:
 - **Publisher:** shiyalkishan01
 - **Platform:** Kaggle
 
-The dataset CSV exports are not included in this repository to keep it lightweight.
+Download the required dataset files from their original source, verify the applicable licence and attribution requirements, and place the files in the local `data/` directory before importing them into PostgreSQL.
 
-Download the dataset from the original Kaggle page and place the required CSV files in the `data/` directory, following the database setup documentation.
+The repository includes a dataset validation utility:
 
-The dataset's licence and redistribution conditions should be checked before redistributing its contents.
+```bash
+python data/validate_dataset.py
+```
 
-`data/faqs.csv` is retained because the FAQ tool loads it at application startup.
+Run this utility after placing the required dataset files in `data/`.
 
-## Environment Variables
+**Dataset note:** `data/faqs.csv` is retained because the FAQ tool loads it at application startup. The larger dataset CSV exports are not included to keep the repository lightweight. Check the dataset's licence and redistribution conditions before redistributing its contents.
 
-| Variable | Purpose |
-|---|---|
-| `GROQ_API_KEY` | Groq API authentication |
-| `DB_HOST` | PostgreSQL host |
-| `DB_PORT` | PostgreSQL port |
-| `DB_NAME` | Database name |
-| `DB_USER` | PostgreSQL username |
-| `DB_PASSWORD` | PostgreSQL password |
-| `FLASK_SECRET_KEY` | Flask session signing key |
-| `COOKIE_SECURE` | Enables secure cookies over HTTPS |
+### 7. Run the Application
+
+From the project root, execute:
+
+```bash
+python app.py
+```
+
+Open the local address printed by Flask in your browser.
+
+Flask debug mode is disabled by default. Enable it only for local development and never in production.
+
+---
+
+## Utility and Testing Scripts
+
+The project includes additional scripts for development and database checks.
+
+### Account Management
+
+Create a test customer account:
+
+```bash
+python -m scripts.create_test_account
+```
+
+Reset a test customer's password:
+
+```bash
+python -m scripts.reset_test_password
+```
+
+These scripts require a configured PostgreSQL database and should only be used for controlled development or administrative purposes.
+
+### Manual Database and Analytics Checks
+
+Check the database tables:
+
+```bash
+python -m scripts.manual_checks.check_database_tables
+```
+
+Run analytics checks:
+
+```bash
+python -m scripts.manual_checks.check_analytics
+```
+
+Run these scripts from the project root with the required database configuration.
+
+---
 
 ## Security Considerations
 
-- Do not commit API keys, credentials or `.env` files.
-- Do not upload customer exports, database backups or production data.
-- Use a strong, unique Flask secret key.
-- Enable secure cookies when deploying over HTTPS.
-- Maintain customer-level authorisation checks for database-backed tools.
+- Never commit `.env` files, API keys or database credentials.
+- Use a strong and unique Flask secret key.
+- Keep Flask debug mode disabled in production.
+- Enable secure session cookies when deploying over HTTPS.
+- Do not upload real customer records, private database exports or backups.
+- Maintain customer authorisation checks for customer-specific operations.
+- Use appropriately licensed datasets and follow their redistribution conditions.
 - Avoid exposing sensitive information in logs or screenshots.
 
-## Verification Status
+---
 
-The Python source files were syntax-checked during repository preparation.
+## Current Verification Status
 
-Full application execution and database-backed workflows require a configured PostgreSQL database, the expected schema and dataset, and a valid Groq API key.
+The Python source files were syntax-checked during repository preparation. This does not establish that the complete application starts successfully or that every database-backed workflow works correctly.
 
-## Future Scope
+Full application verification requires:
 
-Potential enhancements include:
+- A configured PostgreSQL database.
+- The expected database schema and records.
+- Correct environment variables.
+- Installed Python dependencies.
+- A valid Groq API key.
+- Testing of login, order support, returns, complaints, FAQ retrieval and analytics workflows.
 
-- Expanding the specialised agent workflows.
-- Adding more advanced customer behaviour and sales analytics.
-- Introducing automated support performance monitoring.
+The project should be tested in a fresh local environment before being considered production-ready.
+
+---
+
+## Future Enhancements
+
+Potential areas for further development include:
+
+- Connecting the defined Order Support Agent to the compiled LangGraph workflow.
+- Expanding specialised agent capabilities.
+- Improving conversational context and memory.
+- Adding further customer support workflows.
+- Enhancing analytics and reporting.
+- Exploring Model Context Protocol (MCP) integration.
 - Improving database deployment and migration management.
 - Integrating additional LLM providers.
 
+---
+
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License**.
+
+See the [LICENSE](LICENSE) file for the complete licence terms.
+
+The MIT License applies to the project's original code. Third-party libraries, language models and external datasets remain subject to their respective licences and terms.
